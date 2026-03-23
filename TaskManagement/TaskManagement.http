@@ -1,6 +1,38 @@
-@TaskManagement_HostAddress = http://localhost:5068
+@TaskManagement_HostAddress = https://localhost:7149
 
-GET {{TaskManagement_HostAddress}}/weatherforecast/
-Accept: application/json
+
+GET {{TaskManagement_HostAddress}}/api/task
+
+###
+
+POST {{TaskManagement_HostAddress}}/api/task
+Content-Type: application/json
+
+{
+  "title": "Learn API",
+  "description": "Practice",
+  "status": "Pending"
+}
+
+###
+
+@id=3
+DELETE {{TaskManagement_HostAddress}}/api/task/{{id}}
+
+###
+
+GET {{TaskManagement_HostAddress}}/api/task/{{id}}
+
+###
+
+PUT {{TaskManagement_HostAddress}}/api/task/{{id}}
+Content-Type: application/json
+
+{
+ "id": 3,
+  "title": "Updated Task",
+  "description": "Updated",
+  "status": "Pending"
+}
 
 ###

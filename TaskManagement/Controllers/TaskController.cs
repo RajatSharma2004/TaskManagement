@@ -5,38 +5,43 @@ namespace TaskManagement.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class TaskController : Controller
+    public class TaskController : ControllerBase
     {
         private static List<TaskItem> tasks = new List<TaskItem>
         {
-            new TaskItem { Id = 1, Title = "Learn .NET", Description = "Basics", Status =Models.TaskStatus.Pending },
+            new TaskItem { Id = 1, Title = "Learn .NET", Description = "Basics", Status = Models.TaskStatus.Pending },
             new TaskItem { Id = 2, Title = "Build API", Description = "CRUD", Status = Models.TaskStatus.InProgress }
         };
 
         [HttpGet]
-        public IActionResult GetAll()
+        public ActionResult<List<TaskItem>> GetAll()
         {
-            return Ok(tasks);
+            return tasks;
         }
 
         [HttpGet("{id}")]
-        public IActionResult GetById(int id)
+        public ActionResult<TaskItem> GetById(int id)
         {
             var task = tasks.FirstOrDefault(t => t.Id == id);
+
             if (task == null)
-            {
                 return NotFound();
-            }
-            return Ok(task);   
+
+            return task;
         }
+
         [HttpPost]
-        public IActionResult Create(TaskItem newTask)
+        public ActionResult<TaskItem> Create(TaskItem newTask)
         {
-            newTask.Id = tasks.Max(t => t.Id) + 1;
+            if (newTask == null)
+                return BadRequest();
+
+            newTask.Id = tasks.Any() ? tasks.Max(t => t.Id) + 1 : 1;
             tasks.Add(newTask);
 
             return CreatedAtAction(nameof(GetById), new { id = newTask.Id }, newTask);
         }
+
         [HttpPut("{id}")]
         public IActionResult Update(int id, TaskItem updatedTask)
         {
@@ -51,6 +56,7 @@ namespace TaskManagement.Controllers
 
             return NoContent();
         }
+
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
